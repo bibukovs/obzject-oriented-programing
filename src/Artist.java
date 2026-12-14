@@ -1,58 +1,32 @@
+public class Artist extends Person {
+    private String stageName;
 
-public class Artist {
-        private String name;
-        private String surname;
-        private String stageName;
-        private Date birthdate;
+    public Artist() {
+        this.stageName = "невідомо";
+    }
 
-        public Artist() {
-            this.name = "невідомо";
-            this.surname = "невідомо";
-            this.stageName = "невідомо";
-            this.birthdate = new Date();
+    public Artist(String name, String surname, Date birthdate, String stageName) {
+        super(name, surname, birthdate);
+        this.stageName = stageName;
+    }
+
+    public String getStageName() { return stageName; }
+
+    public void setStageName(String stageName) {
+        if (stageName == null || stageName.isBlank()) {
+            System.out.println("Некоректне сценічне ім'я: " + stageName);
+            return;
         }
+        this.stageName = stageName;
+    }
 
-        public Artist(String name, String surname, String stageName, Date birthdate) {
-            this.name = name;
-            this.surname = surname;
-            this.stageName = stageName;
-            this.birthdate = birthdate;
-        }
+    @Override
+    public String getRole() {
+        return "виконавець";
+    }
 
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        public String getSurname() {
-            return surname;
-        }
-
-        public void setSurname(String surname) {
-            this.surname = surname;
-        }
-
-        public String getStageName() {
-            return stageName;
-        }
-
-        public void setStageName(String stageName) {
-            this.stageName = stageName;
-        }
-
-        public Date getBirthdate() {
-            return birthdate;
-        }
-
-        public void setBirthdate(Date birthdate) {
-            this.birthdate = birthdate;
-        }
-
-        public void printInfo() {
-            System.out.println("Виконавець: " + name + " " + surname + " (" + stageName + ")");
-            System.out.println("Дата народження: " + birthdate.format());
-        }
+    @Override
+    public String toString() {
+        return super.toString() + ", сценічне ім'я " + stageName;
+    }
 }

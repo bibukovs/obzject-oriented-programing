@@ -1,64 +1,64 @@
 import java.util.ArrayList;
 
-    import java.util.ArrayList;
-import java.util.ArrayList;
-
 public class Album {
     private String title;
     private Genre genre;
     private Artist artist;
-    private ArrayList<Track> tracks;
+    private ArrayList<Track> tracks = new ArrayList<>();
 
     public Album() {
         this.title = "невідомо";
-        this.genre = Genre.ROCK;
+        this.genre = Genre.values()[0];      // підставте свій жанр за замовчуванням з лаб. 1
         this.artist = new Artist();
-        this.tracks = new ArrayList<>();
     }
 
     public Album(String title, Genre genre, Artist artist) {
         this.title = title;
         this.genre = genre;
         this.artist = artist;
-        this.tracks = new ArrayList<>();
     }
 
-    public String getTitle() {
-        return title;
-    }
+    public String getTitle() { return title; }
+    public Genre getGenre() { return genre; }
+    public Artist getArtist() { return artist; }
+    public ArrayList<Track> getTracks() { return tracks; }
 
     public void setTitle(String title) {
+        if (title == null || title.isBlank()) {
+            System.out.println("Некоректна назва альбому: " + title);
+            return;
+        }
         this.title = title;
     }
 
-    public Genre getGenre() {
-        return genre;
-    }
-
     public void setGenre(Genre genre) {
+        if (genre == null) {
+            System.out.println("Жанр не заданий");
+            return;
+        }
         this.genre = genre;
     }
 
-    public Artist getArtist() {
-        return artist;
-    }
-
     public void setArtist(Artist artist) {
+        if (artist == null) {
+            System.out.println("Виконавець не заданий");
+            return;
+        }
         this.artist = artist;
     }
 
-    public ArrayList<Track> getTracks() {
-        return tracks;
-    }
-
     public void addTrack(Track track) {
+        if (track == null) {
+            System.out.println("Трек не заданий");
+            return;
+        }
         tracks.add(track);
     }
 
     public int getTotalDuration() {
         int sum = 0;
-        for (Track track : tracks) {
-            sum += track.getDurationSeconds();
+        for (Track t : tracks) {
+            sum += t.getPlayTime();
         }
         return sum;
     }
@@ -67,42 +67,28 @@ public class Album {
         if (tracks.isEmpty()) {
             return null;
         }
-        Track longest = tracks.get(0);
-        for (Track track : tracks) {
-            if (track.getDurationSeconds() > longest.getDurationSeconds()) {
-                longest = track;
+        Track best = tracks.get(0);
+        for (Track t : tracks) {
+            if (t.getPlayTime() > best.getPlayTime()) {
+                best = t;
             }
         }
-        return longest;
+        return best;
     }
 
-    public void printInfo() {
-        System.out.println("Альбом: " + title);
-        System.out.println("Жанр: " + genre.getTitle());
-        artist.printInfo();
-        if (tracks.isEmpty()) {
-            System.out.println("Треків немає");
-            return;
-        }
-        System.out.println("Треки:");
-        for (Track track : tracks) {
-            track.printInfo();
-        }
+    // скорочений вивід
+    public String toShortString() {
+        return title + " — " + artist.getStageName() + ": треків " + tracks.size()
+                + ", тривалість " + Track.formatTime(getTotalDuration());
     }
 
-    public void printShortInfo() {
-        int total = getTotalDuration();
-        System.out.printf("%s — %s: треків %d, тривалість %d:%02d%n",
-                title, artist.getStageName(), tracks.size(), total / 60, total % 60);
-    }
-
-    public int countByYear(int year) {
-        int count = 0;
-        for (Track track : tracks) {
-            if (track.getReleaseDate().getYear() == year) {
-                count++;
-            }
+    @Override
+    public String toString() {
+        String result = "Альбом «" + title + "», " + genre.getTitle()
+                + "\n" + artist;                // роль тепер виводить Person
+        for (Track t : tracks) {
+            result += "\n  " + t;
         }
-        return count;
+        return result;
     }
 }

@@ -1,72 +1,63 @@
+import java.util.ArrayList;
 
 public class Main {
-    public static void main(String[] args) {
-        // 1. Альбом, створений конструктором з параметрами
-        Artist owl = new Artist("Іван", "Петренко", "Сова", new Date(14, 3, 1998));
-        Album first = new Album("Нічне місто", Genre.ELECTRONIC, owl);
-        first.addTrack(new Track("Ліхтарі", 225, new Date(10, 2, 2025)));
-        first.addTrack(new Track("Міст", 260, new Date(10, 2, 2025)));
-        first.addTrack(new Track("Світанок", 178, new Date(21, 3, 2026)));
 
-        // 2. Альбом за замовчуванням, заповнений сеттерами
-        Album second = new Album();
-        second.setTitle("Тепла осінь");
-        second.setGenre(Genre.JAZZ);
-        second.getArtist().setName("Олена");
-        second.getArtist().setSurname("Коваль");
-        second.getArtist().setStageName("Клен");
-        second.getArtist().getBirthdate().setDay(5);
-        second.getArtist().getBirthdate().setMonth(9);
-        second.getArtist().getBirthdate().setYear(2001);
-
-        Track rain = new Track();
-        rain.setTitle("Дощ");
-        rain.setDurationSeconds(195);
-        rain.getReleaseDate().setYear(2024);
-        second.addTrack(rain);
-        second.addTrack(new Track("Листя", 241, new Date(1, 10, 2024)));
-        second.addTrack(new Track("Туман", 207, new Date(15, 11, 2025)));
-
-        // 3. Порожній альбом
-        Album empty = new Album();
-
-        Album[] albums = {first, second, empty};
-        for (Album album : albums) {
-            System.out.println();
-            album.printInfo();
-            album.printShortInfo();
+    static void printMonth(ArrayList<Dated> items, int month) {
+        boolean found = false;
+        for (Dated d : items) {
+            if (d.getDate().getMonth() == month) {
+                System.out.println(d);
+                found = true;
+            }
         }
-
-        System.out.println("\n--- Геттери ---");
-        System.out.println("Назва: " + first.getTitle());
-        System.out.println("Жанр: " + first.getGenre().getTitle());
-        System.out.println("Рік народження: " + first.getArtist().getBirthdate().getYear());
-        System.out.println("Загальна тривалість, с: " + first.getTotalDuration());
-
-        System.out.println("\n--- Зміна стану ---");
-        first.getArtist().setStageName("Нічна Сова");
-        first.printInfo();
-        first.printShortInfo();
-
-        System.out.println("\n--- Некоректні значення ---");
-        first.getTracks().get(0).setDurationSeconds(0);
-        first.getArtist().getBirthdate().setMonth(13);
-
-        System.out.println("\n--- Найдовший трек ---");
-        printLongest(first);
-        printLongest(empty);
-
-        System.out.println("\n--- Треки за роком ---");
-        System.out.println("Треків у 2025 році: " + first.countByYear(2025));
+        if (!found) {
+            System.out.println("Нічого немає");
+        }
     }
 
-    private static void printLongest(Album album) {
-        Track longest = album.findLongestTrack();
-        if (longest == null) {
-            System.out.println("Треків немає, найдовший трек не знайдено");
-        } else {
-            System.out.println("Найдовший трек: " + longest.getTitle()
-                    + ", " + longest.getDurationSeconds() + " с");
-        }
+    public static void main(String[] args) {
+        Artist artist = new Artist("Олена", "Коваль", new Date(12, 4, 1998), "Сова");
+        Date release = new Date(3, 4, 2026);
+
+        Album album = new Album("Нічне місто", Genre.ELECTRONIC, artist);
+        album.addTrack(new Track("Ліхтарі", 225, release));
+        album.addTrack(new RadioEdit("Дах", 260, release, 45));
+        album.addTrack(new LiveTrack("Метро", 178, release, 80));
+
+        Album empty = new Album();           // другий об'єкт, без треків
+
+        System.out.println(album.toShortString());   // Нічне місто — Сова: треків 3, тривалість 11:38
+        System.out.println(empty.toShortString());   // невідомо — невідомо: треків 0, тривалість 0:00
+        System.out.println(album);
+
+        // зміни сеттерами — на іншому об'єкті
+        empty.setTitle("Демо");
+
+        // змінна батьківського типу
+        Track t = new LiveTrack("Метро", 178, release, 80);
+        System.out.println(t.getPlayTime());         // 258
+        System.out.println(t);                       // рядок концертного запису
+        // t.getApplauseSeconds();                   // не скомпілюється
+
+        // перевірка в сеттерах
+        LiveTrack live = new LiveTrack();
+        live.setApplauseSeconds(-5);
+        RadioEdit radio = new RadioEdit();
+        radio.setCutSeconds(-1);
+
+        // пошук
+        System.out.println(album.findLongestTrack());   // «Метро»
+
+        // ---- завдання із зірочкою ----
+        // Person p = new Person();   // не компілюється: Person абстрактний
+
+        ArrayList<Dated> items = new ArrayList<>();
+        items.add(album.getArtist());                // людина (add)
+        items.addAll(album.getTracks());             // усі треки (addAll)
+
+        System.out.println("Місяць 4:");
+        printMonth(items, 4);                        // людина і всі три треки
+        System.out.println("Місяць 1:");
+        printMonth(items, 1);                        // Нічого немає
     }
 }
